@@ -15,7 +15,7 @@ export const SERVICES: Service[] = [
     price: 2499,
     originalPrice: 3499,
     discountAmount: 1000,
-    duration: "40 Min",
+    duration: "1 hours",
     image: headMassageImg
   },
   {
@@ -25,7 +25,7 @@ export const SERVICES: Service[] = [
     price: 3499,
     originalPrice: 4499,
     discountAmount: 1000,
-    duration: "40 Min",
+    duration: "1 hours",
     image: thaiMassageImg
   },
   {
@@ -35,7 +35,7 @@ export const SERVICES: Service[] = [
     price: 3499,
     originalPrice: 4499,
     discountAmount: 1000,
-    duration: "40 Min",
+    duration: "1 hours",
     image: neckShoulderImg
   },
   {
@@ -45,7 +45,7 @@ export const SERVICES: Service[] = [
     price: 3499,
     originalPrice: 4499,
     discountAmount: 1000,
-    duration: "40 Min",
+    duration: "1 hours",
     image: deepTissueImg
   },
   {
@@ -55,7 +55,7 @@ export const SERVICES: Service[] = [
     price: 5499,
     originalPrice: 6499,
     discountAmount: 1000,
-    duration: "60 Min",
+    duration: "1 hours",
     image: luxuryBodyImg,
     includesExtraService: true
   },
