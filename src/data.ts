@@ -164,11 +164,11 @@ export const FAQS: FAQItem[] = [
   },
   {
     question: "Is doorstep male massager service available in Goa?",
-    answer: "Yes, we provide professional doorstep outcall male massage therapy exclusively for women and single ladies across North and South Goa — including Candolim, Calangute, Baga, Anjuna, Vagator, Panaji, Porvorim, Morjim, Colva, and Margao at private villas, luxury resorts, hotels, and Airbnbs."
+    answer: "Yes, we provide professional doorstep outcall male massage therapy exclusively for women and single ladies across Goa — including Panjim, Miramar, Dona Paula, Caranzalem (Karanjali), Taleigao (Talegaon), Candolim, Calangute, Baga, Anjuna, Vagator, Porvorim, Morjim, Colva, Benaulim, and Margao at private villas, luxury resorts, hotels, and Airbnbs."
   },
   {
     question: "What service areas are covered?",
-    answer: "We cover Goa (all areas including North & South Goa villas, resorts, and hotels) as well as major metropolitan partner cities. During the booking process, we collect your location and confirm exact therapist arrival time."
+    answer: "We cover Goa (all areas including villas, resorts, and hotels) as well as major metropolitan partner cities. During the booking process, we collect your location and confirm exact therapist arrival time."
   },
   {
     question: "What is the therapist's background?",
@@ -180,7 +180,7 @@ export const FAQS: FAQItem[] = [
   },
   {
     question: "How do I ensure my booking is confirmed?",
-    answer: "After selecting a service and completing the payment step (by uploading your proof of payment), you will receive a Booking ID. Your booking is confirmed once our admin verifies the payment. You can track your status on the Tracker page."
+    answer: "Select your preferred service, enter your details, and choose either Free Booking (Pay After Meeting for ₹0 upfront) or Full Online Payment. You will immediately receive a Booking ID and can track live confirmation on the Tracker page."
   },
   {
     question: "Can I shower before or after the massage?",

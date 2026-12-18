@@ -115,8 +115,12 @@ export default function App() {
       // Dispatch update events to other views
       window.dispatchEvent(new Event('bookingsUpdated'));
       
-      // Proceed to Payment Page
-      navigateToTab('complete-payment');
+      // Free Booking (Pay After Meeting) goes directly to Tracker; Full Online Payment goes to PaymentPage
+      if (booking.paymentMethod === 'Pay After Meeting' && (booking.advancePaid ?? 0) === 0) {
+        navigateToTab('tracker');
+      } else {
+        navigateToTab('complete-payment');
+      }
     } catch (err) {
       console.error('Error saving booking:', err);
     }
@@ -150,6 +154,14 @@ export default function App() {
     }
   };
 
+  useEffect(() => {
+    if (currentTab === 'book-service' && !selectedService) {
+      navigateToTab('home', true);
+    } else if (currentTab === 'complete-payment' && !activeBooking) {
+      navigateToTab('home', true);
+    }
+  }, [currentTab, selectedService, activeBooking, navigateToTab]);
+
   const renderContent = () => {
     switch (currentTab) {
       case 'home':
@@ -157,8 +169,7 @@ export default function App() {
       
       case 'book-service':
         if (!selectedService) {
-          navigateToTab('home');
-          return null;
+          return <HomeSection onBookService={handleBookService} />;
         }
         return (
           <BookingForm
@@ -171,8 +182,7 @@ export default function App() {
 
       case 'complete-payment':
         if (!activeBooking) {
-          navigateToTab('home');
-          return null;
+          return <HomeSection onBookService={handleBookService} />;
         }
         return (
           <PaymentPage

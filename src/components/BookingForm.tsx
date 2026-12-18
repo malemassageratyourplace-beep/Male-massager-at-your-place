@@ -40,9 +40,8 @@ export default function BookingForm({ selectedService, initialWantExtraService, 
   const [step, setStep] = useState<1 | 2>(1);
   const [error, setError] = useState('');
 
-  const travelChargeAmount = 500;
-  const remainingAfterMeeting = Math.max(0, selectedService.price - travelChargeAmount);
-  const upfrontPayable = paymentMode === 'pay-after-meeting' ? travelChargeAmount : selectedService.price;
+  const remainingAfterMeeting = paymentMode === 'pay-after-meeting' ? selectedService.price : 0;
+  const upfrontPayable = paymentMode === 'pay-after-meeting' ? 0 : selectedService.price;
 
   // Calendar helper calculations
   const monthNames = [
@@ -212,16 +211,17 @@ export default function BookingForm({ selectedService, initialWantExtraService, 
     const ageNum = parseInt(clientAge, 10) || 25;
 
     const originalServicePrice = selectedService.originalPrice || (selectedService.price + 1000);
+    const isPayAfterMeeting = paymentMode === 'pay-after-meeting';
     const newBooking: Booking = {
       id: bookingId,
       serviceId: selectedService.id,
       serviceName: selectedService.name,
       price: selectedService.price,
       originalPrice: originalServicePrice,
-      paymentMethod: paymentMode === 'pay-after-meeting' ? 'Pay After Meeting' : 'Full Online Payment',
-      advancePaid: paymentMode === 'pay-after-meeting' ? travelChargeAmount : selectedService.price,
-      remainingAmount: paymentMode === 'pay-after-meeting' ? remainingAfterMeeting : 0,
-      travelCharge: travelChargeAmount,
+      paymentMethod: isPayAfterMeeting ? 'Pay After Meeting' : 'Full Online Payment',
+      advancePaid: isPayAfterMeeting ? 0 : selectedService.price,
+      remainingAmount: isPayAfterMeeting ? selectedService.price : 0,
+      travelCharge: 0,
       discount: 1000,
       discountReason: 'Flat ₹1,000 Limited Time Offer',
       duration: selectedService.duration,
@@ -237,10 +237,38 @@ export default function BookingForm({ selectedService, initialWantExtraService, 
       clientAge: ageNum,
       maritalStatus: maritalStatus,
       occupation: occupation.trim(),
-      utrNumber: '', // will be provided on the payment step
+      utrNumber: '', // empty for free booking; provided on payment page for full online
       status: 'Pending',
       createdAt: new Date().toISOString()
     };
+
+    if (isPayAfterMeeting) {
+      const extraServiceLine = wantExtraService
+        ? `\n*Extra Service:* Yes (I want extra service)`
+        : '';
+      const timingLine = `\n*Requested Service Timing:* ${resolvedDate} • ${resolvedTime}`;
+
+      const text = `*New Free Doorstep Booking Request*
+
+*Booking ID:* ${bookingId}
+*Service:* ${selectedService.name}${timingLine}${extraServiceLine}
+*Total Service Price:* ₹${selectedService.price.toLocaleString('en-IN')}
+*Payment Mode:* Free Booking (Pay After Meeting)
+*Advance Paid Now:* ₹0 (FREE Booking)
+*Amount to Pay After Meeting:* ₹${selectedService.price.toLocaleString('en-IN')} (Cash / UPI after session)
+
+*Client Name:* ${clientName.trim()}
+*Gender:* ${gender}
+*Age:* ${ageNum}
+*Marital Status:* ${maritalStatus}
+*Occupation:* ${occupation.trim()}
+*WhatsApp:* ${whatsappNumber.trim()}
+*Address:* ${address.trim()}
+*Status:* Pending Admin Confirmation`;
+
+      const waUrl = `https://wa.me/919101478093?text=${encodeURIComponent(text)}`;
+      window.open(waUrl, '_blank');
+    }
 
     onBookingSubmit(newBooking);
   };
@@ -374,7 +402,7 @@ export default function BookingForm({ selectedService, initialWantExtraService, 
             </div>
             <div className="sm:text-right pt-2 sm:pt-0 border-t sm:border-t-0 border-border/40">
               <div className="text-xs text-zinc-400 font-mono">
-                {paymentMode === 'pay-after-meeting' ? 'Travel Advance Payable Now' : 'Offer Price Payable'}
+                {paymentMode === 'pay-after-meeting' ? 'Free Booking (Pay After Meeting)' : 'Offer Price Payable'}
               </div>
               <div className="flex items-baseline sm:justify-end gap-1.5 mt-0.5">
                 {paymentMode === 'full-online' ? (
@@ -383,9 +411,9 @@ export default function BookingForm({ selectedService, initialWantExtraService, 
                   </span>
                 ) : (
                   <>
-                    <span className="text-gold font-black text-2xl sm:text-3xl font-mono">₹{upfrontPayable.toLocaleString('en-IN')}</span>
+                    <span className="text-emerald-400 font-black text-2xl sm:text-3xl font-mono">₹0 FREE</span>
                     <span className="text-xs sm:text-sm text-zinc-400 font-mono">
-                      (Offer Total: <strong className="text-emerald-400 font-bold text-sm sm:text-base">₹{selectedService.price.toLocaleString('en-IN')}</strong>)
+                      (Pay After Session: <strong className="text-emerald-400 font-bold text-sm sm:text-base">₹{selectedService.price.toLocaleString('en-IN')}</strong>)
                     </span>
                   </>
                 )}
@@ -1229,36 +1257,36 @@ export default function BookingForm({ selectedService, initialWantExtraService, 
                   Select Payment Option *
                 </label>
                 <span className="text-[11px] text-zinc-400 font-mono">
-                  {paymentMode === 'pay-after-meeting' ? 'Pay After Meeting' : 'Full Online UPI'}
+                  {paymentMode === 'pay-after-meeting' ? 'Free Booking · Pay After Meeting' : 'Full Online UPI'}
                 </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                {/* Option 1: Pay After Meeting */}
+                {/* Option 1: Free Booking (Pay After Meeting) */}
                 <div
                   onClick={() => setPaymentMode('pay-after-meeting')}
                   className={`p-4 rounded-xl border-2 transition-all cursor-pointer relative flex flex-col justify-between space-y-2.5 ${
                     paymentMode === 'pay-after-meeting'
-                      ? 'bg-amber-500/10 border-gold shadow-lg shadow-gold/15'
-                      : 'bg-zinc-900/80 border-border hover:border-gold/40'
+                      ? 'bg-emerald-500/10 border-emerald-400 shadow-lg shadow-emerald-500/15'
+                      : 'bg-zinc-900/80 border-border hover:border-emerald-400/40'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <div className={`p-2 rounded-lg ${paymentMode === 'pay-after-meeting' ? 'bg-gold text-black' : 'bg-zinc-800 text-gold'}`}>
+                      <div className={`p-2 rounded-lg ${paymentMode === 'pay-after-meeting' ? 'bg-emerald-400 text-black' : 'bg-zinc-800 text-emerald-400'}`}>
                         <Banknote className="w-4 h-4" />
                       </div>
                       <div>
                         <h4 className="text-sm font-bold text-white flex items-center gap-1.5">
-                          Pay After Meeting
+                          Free Booking (Pay After Meeting)
                         </h4>
                         <span className="text-[10px] font-mono text-emerald-400 font-semibold block">
-                          Cash / UPI on session day
+                          ₹0 Advance • Cash / UPI after session
                         </span>
                       </div>
                     </div>
                     <div className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 mt-1 ${
-                      paymentMode === 'pay-after-meeting' ? 'border-gold bg-gold' : 'border-zinc-600'
+                      paymentMode === 'pay-after-meeting' ? 'border-emerald-400 bg-emerald-400' : 'border-zinc-600'
                     }`}>
                       {paymentMode === 'pay-after-meeting' && <div className="w-1.5 h-1.5 rounded-full bg-black" />}
                     </div>
@@ -1266,15 +1294,15 @@ export default function BookingForm({ selectedService, initialWantExtraService, 
 
                   <div className="text-xs text-zinc-300 space-y-1.5 bg-zinc-950/70 p-2.5 rounded-lg border border-border/30">
                     <div className="flex justify-between text-xs">
-                      <span className="text-zinc-400">Advance Travel Charge:</span>
-                      <strong className="text-gold font-mono font-bold">₹{travelChargeAmount}</strong>
+                      <span className="text-zinc-400">Booking Charge Now:</span>
+                      <strong className="text-emerald-400 font-mono font-bold">₹0 (FREE)</strong>
                     </div>
                     <div className="flex justify-between text-xs">
-                      <span className="text-zinc-400">Balance After Meeting:</span>
-                      <strong className="text-white font-mono">₹{remainingAfterMeeting.toLocaleString('en-IN')}</strong>
+                      <span className="text-zinc-400">Pay After Meeting:</span>
+                      <strong className="text-white font-mono">₹{remainingAfterMeeting.toLocaleString('en-IN')} <span className="text-[10px] text-amber-300 font-normal">+ Travel</span></strong>
                     </div>
-                    <p className="text-[10px] text-amber-300/90 leading-tight pt-1 border-t border-border/20">
-                      💡 <em>Customer pays minimum ₹500 traveling charge online now. This ₹500 is physically discounted from your total bill after meeting!</em>
+                    <p className="text-[10px] text-emerald-300/90 leading-tight pt-1 border-t border-border/20">
+                      ✨ <em>Free booking, no advance payment system. Traveling charge extra — pay after meeting with your massager, Cash or UPI.</em>
                     </p>
                   </div>
                 </div>
@@ -1354,7 +1382,7 @@ export default function BookingForm({ selectedService, initialWantExtraService, 
             >
               <span>
                 {paymentMode === 'pay-after-meeting'
-                  ? `Proceed to Pay ₹${upfrontPayable.toLocaleString('en-IN')} Travel Advance`
+                  ? 'Confirm Free Booking (₹0 Now)'
                   : `Proceed to Pay Full ₹${upfrontPayable.toLocaleString('en-IN')}`}
               </span>
               <ArrowRight className="w-5 h-5 ml-2" />

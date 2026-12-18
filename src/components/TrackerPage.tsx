@@ -130,7 +130,8 @@ export default function TrackerPage({ onBackToHome }: TrackerPageProps) {
       showToast('Please specify a reason for cancellation');
       return;
     }
-    if (activeCancelBooking.paymentMethod === 'Online Payment' && !cancelUpiId.trim()) {
+    const paidUpfront = activeCancelBooking.paymentMethod === 'Full Online Payment' || activeCancelBooking.paymentMethod === 'Online Payment' || (activeCancelBooking.advancePaid ?? 0) > 0;
+    if (paidUpfront && !cancelUpiId.trim()) {
       showToast('Please specify your UPI ID for the refund transaction');
       return;
     }
@@ -154,11 +155,12 @@ export default function TrackerPage({ onBackToHome }: TrackerPageProps) {
       localStorage.setItem('mth_bookings', JSON.stringify(updated));
       window.dispatchEvent(new Event('bookingsUpdated'));
 
-      // Launch WhatsApp Refund Request
+      // Launch WhatsApp Cancellation / Refund Request
       const cancellationCharge = Math.round(activeCancelBooking.price * 0.1);
       const refundableAmount = Math.round(activeCancelBooking.price * 0.9);
       
-      const text = `*Booking Cancellation Request*
+      const text = paidUpfront
+        ? `*Booking Cancellation Request*
 
 *ID:* ${activeCancelBooking.id}
 *Service:* ${activeCancelBooking.serviceName}
@@ -168,7 +170,15 @@ export default function TrackerPage({ onBackToHome }: TrackerPageProps) {
 *Customer:* ${activeCancelBooking.clientName}
 *Phone:* ${activeCancelBooking.whatsappNumber}
 *Reason:* ${cancelReason.trim()}
-${activeCancelBooking.paymentMethod === 'Online Payment' ? `*UPI ID for Refund:* ${cancelUpiId.trim()}` : ''}`;
+*UPI ID for Refund:* ${cancelUpiId.trim()}`
+        : `*Free Booking Cancellation Request*
+
+*ID:* ${activeCancelBooking.id}
+*Service:* ${activeCancelBooking.serviceName}
+*Booking Mode:* Free Booking (₹0 Paid Upfront)
+*Customer:* ${activeCancelBooking.clientName}
+*Phone:* ${activeCancelBooking.whatsappNumber}
+*Reason:* ${cancelReason.trim()}`;
 
       const waUrl = `https://wa.me/919101478093?text=${encodeURIComponent(text)}`;
       window.open(waUrl, '_blank');
@@ -473,14 +483,14 @@ ${activeCancelBooking.paymentMethod === 'Online Payment' ? `*UPI ID for Refund:*
                     </div>
                   )}
 
-                  {/* Payment Method & Travel Charge Breakdown */}
+                  {/* Payment Method & Free Booking Breakdown */}
                   <div className="bg-zinc-950/70 p-3.5 rounded-xl border border-border/40 space-y-2 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 font-bold">
                         {b.paymentMethod === 'Pay After Meeting' ? (
-                          <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-gold border border-gold/30 font-mono flex items-center gap-1">
+                          <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-mono flex items-center gap-1">
                             <Banknote className="w-3.5 h-3.5" />
-                            Pay After Meeting Mode
+                            {(b.advancePaid ?? 0) === 0 ? 'Free Booking · Pay After Meeting' : 'Pay After Meeting Mode'}
                           </span>
                         ) : (
                           <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-mono flex items-center gap-1">
@@ -491,19 +501,26 @@ ${activeCancelBooking.paymentMethod === 'Online Payment' ? `*UPI ID for Refund:*
                       </div>
                       <div className="font-mono text-right">
                         {b.paymentMethod === 'Pay After Meeting' ? (
-                          <div className="space-x-2">
-                            <span className="text-zinc-400">Advance Paid: <strong className="text-gold">₹{b.advancePaid || 500}</strong></span>
-                            <span className="text-zinc-400">• Balance Due: <strong className="text-white">₹{(b.remainingAmount !== undefined ? b.remainingAmount : Math.max(0, b.price - 500)).toLocaleString('en-IN')}</strong></span>
-                          </div>
+                          (b.advancePaid ?? 0) === 0 ? (
+                            <div className="space-x-2">
+                              <span className="text-zinc-400">Booking Fee: <strong className="text-emerald-400">₹0 (FREE)</strong></span>
+                              <span className="text-zinc-400">• Pay After Meeting: <strong className="text-white">₹{(b.remainingAmount !== undefined ? b.remainingAmount : b.price).toLocaleString('en-IN')}</strong></span>
+                            </div>
+                          ) : (
+                            <div className="space-x-2">
+                              <span className="text-zinc-400">Advance Paid: <strong className="text-gold">₹{b.advancePaid}</strong></span>
+                              <span className="text-zinc-400">• Balance Due: <strong className="text-white">₹{(b.remainingAmount !== undefined ? b.remainingAmount : Math.max(0, b.price - (b.advancePaid || 0))).toLocaleString('en-IN')}</strong></span>
+                            </div>
+                          )
                         ) : (
                           <span className="text-emerald-400 font-bold">Paid 100% Online (₹{b.price.toLocaleString('en-IN')})</span>
                         )}
                       </div>
                     </div>
 
-                    {b.paymentMethod === 'Pay After Meeting' && (
-                      <p className="text-[11px] text-amber-300/80 leading-relaxed pt-1 border-t border-border/20">
-                        💡 <em>The ₹500 traveling charge paid online is physically discounted/deducted from your total bill after the meeting. You only pay the balance ₹{(b.remainingAmount !== undefined ? b.remainingAmount : Math.max(0, b.price - 500)).toLocaleString('en-IN')} after the session.</em>
+                    {b.paymentMethod === 'Pay After Meeting' && (b.advancePaid ?? 0) === 0 && (
+                      <p className="text-[11px] text-emerald-300/90 leading-relaxed pt-1 border-t border-border/20">
+                        ✨ <em>Free Booking! ₹0 advance charged. Pay ₹{(b.remainingAmount !== undefined ? b.remainingAmount : b.price).toLocaleString('en-IN')} directly in Cash or UPI after your session.</em>
                       </p>
                     )}
                   </div>
@@ -589,20 +606,31 @@ ${activeCancelBooking.paymentMethod === 'Online Payment' ? `*UPI ID for Refund:*
               </p>
             </div>
 
-            {/* 10% Cancellation Charges Alert */}
-            <div className="bg-red-500/5 border border-red-500/25 p-4 rounded-xl space-y-2 text-left font-mono">
-              <span className="text-[10px] text-red-400 uppercase tracking-widest font-bold block">
-                Cancellation Fee Notice
-              </span>
-              <div className="text-xs text-zinc-300 space-y-1.5 leading-normal">
-                <p>
-                  This session is subject to standard <span className="text-red-400 font-bold">10% cancellation charges</span> (₹{Math.round(activeCancelBooking.price * 0.1).toLocaleString('en-IN')}) to cover transaction processing and support coordination.
-                </p>
-                <p className="text-zinc-400 text-[11px]">
-                  Eligible Refund: <span className="text-emerald-400 font-semibold">₹{Math.round(activeCancelBooking.price * 0.9).toLocaleString('en-IN')}</span> (if cancelled 2+ hours prior) or <span className="text-yellow-500 font-semibold">₹{Math.round(activeCancelBooking.price * 0.4).toLocaleString('en-IN')}</span> (if cancelled late, within 2 hours).
+            {/* Cancellation Charges Alert (only if upfront payment was made) */}
+            {(activeCancelBooking.paymentMethod === 'Full Online Payment' || activeCancelBooking.paymentMethod === 'Online Payment' || (activeCancelBooking.advancePaid ?? 0) > 0) ? (
+              <div className="bg-red-500/5 border border-red-500/25 p-4 rounded-xl space-y-2 text-left font-mono">
+                <span className="text-[10px] text-red-400 uppercase tracking-widest font-bold block">
+                  Cancellation Fee Notice
+                </span>
+                <div className="text-xs text-zinc-300 space-y-1.5 leading-normal">
+                  <p>
+                    This session is subject to standard <span className="text-red-400 font-bold">10% cancellation charges</span> (₹{Math.round(activeCancelBooking.price * 0.1).toLocaleString('en-IN')}) to cover transaction processing and support coordination.
+                  </p>
+                  <p className="text-zinc-400 text-[11px]">
+                    Eligible Refund: <span className="text-emerald-400 font-semibold">₹{Math.round(activeCancelBooking.price * 0.9).toLocaleString('en-IN')}</span> (if cancelled 2+ hours prior) or <span className="text-yellow-500 font-semibold">₹{Math.round(activeCancelBooking.price * 0.4).toLocaleString('en-IN')}</span> (if cancelled late, within 2 hours).
+                  </p>
+                </div>
+              </div>
+            ) : (
+              <div className="bg-emerald-500/5 border border-emerald-500/25 p-4 rounded-xl space-y-1 text-left font-mono">
+                <span className="text-[10px] text-emerald-400 uppercase tracking-widest font-bold block">
+                  Free Booking Cancellation
+                </span>
+                <p className="text-xs text-zinc-300 leading-normal">
+                  You booked with <strong className="text-emerald-400">Free Booking (₹0 paid upfront)</strong>. No cancellation fee or refund processing is needed.
                 </p>
               </div>
-            </div>
+            )}
 
             <form onSubmit={handleCancelSubmit} className="space-y-4">
               <div className="space-y-2 text-left">
@@ -619,7 +647,7 @@ ${activeCancelBooking.paymentMethod === 'Online Payment' ? `*UPI ID for Refund:*
                 />
               </div>
 
-              {activeCancelBooking.paymentMethod === 'Online Payment' && (
+              {(activeCancelBooking.paymentMethod === 'Full Online Payment' || activeCancelBooking.paymentMethod === 'Online Payment' || (activeCancelBooking.advancePaid ?? 0) > 0) && (
                 <div className="space-y-2 text-left">
                   <label className="text-xs font-semibold text-zinc-400 block uppercase font-mono tracking-wider">
                     UPI ID for Refund *

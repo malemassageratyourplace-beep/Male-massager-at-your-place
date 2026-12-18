@@ -24,7 +24,8 @@ export default function GoaServiceSection({ onBookService }: GoaServiceSectionPr
   const [wantExtraService, setWantExtraService] = useState(false);
 
   const goaLocations = [
-    'Candolim', 'Calangute', 'Baga', 'Anjuna', 'Vagator', 'Panaji', 
+    'Panjim', 'Miramar', 'Dona Paula', 'Caranzalem (Karanjali)', 'Taleigao (Talegaon)',
+    'Candolim', 'Calangute', 'Baga', 'Anjuna', 'Vagator',
     'Porvorim', 'Morjim', 'Colva', 'Benaulim', 'Margao', 'Cavelossim'
   ];
 
@@ -57,7 +58,7 @@ export default function GoaServiceSection({ onBookService }: GoaServiceSectionPr
           </span>
           <span className="inline-flex items-center gap-1 text-[11px] font-mono text-emerald-400 bg-emerald-950/40 px-2.5 py-1 rounded-full border border-emerald-500/30">
             <Sparkles className="w-3 h-3" />
-            Now Live Across North & South Goa
+            Now Live Across Goa
           </span>
         </div>
 
@@ -122,7 +123,7 @@ export default function GoaServiceSection({ onBookService }: GoaServiceSectionPr
               </div>
               <div className="text-xs">
                 <strong className="text-white block font-semibold">Villa & Hotel Visits in 45 Mins</strong>
-                <span className="text-zinc-400">Fast arrival anywhere in North & South Goa.</span>
+                <span className="text-zinc-400">Fast arrival anywhere in Goa.</span>
               </div>
             </div>
           </div>

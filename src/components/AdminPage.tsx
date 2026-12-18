@@ -268,8 +268,12 @@ export default function AdminPage() {
       window.dispatchEvent(new Event('bookingsUpdated'));
       loadBookings();
 
+      const advance = b.advancePaid ?? 0;
+      const remaining = b.remainingAmount ?? Math.max(0, b.price - advance);
       const paymentBreakdown = b.paymentMethod === 'Pay After Meeting'
-        ? `💰 *Total Service Price:* ₹${b.price.toLocaleString('en-IN')}\n💳 *Advance Traveling Charge Paid:* ₹${(b.advancePaid || 500).toLocaleString('en-IN')}\n💵 *Balance to Pay After Meeting:* ₹${(b.remainingAmount !== undefined ? b.remainingAmount : Math.max(0, b.price - 500)).toLocaleString('en-IN')} (₹500 travel charge physically discounted from final bill)`
+        ? (advance === 0
+            ? `💰 *Total Service Price:* ₹${b.price.toLocaleString('en-IN')}\n💳 *Booking Mode:* Free Booking (₹0 Paid Upfront)\n💵 *Amount to Pay After Meeting:* ₹${remaining.toLocaleString('en-IN')} (Cash / UPI after session)`
+            : `💰 *Total Service Price:* ₹${b.price.toLocaleString('en-IN')}\n💳 *Advance Paid:* ₹${advance.toLocaleString('en-IN')}\n💵 *Balance to Pay After Meeting:* ₹${remaining.toLocaleString('en-IN')}`)
         : `💰 *Amount Paid (Full Online):* ₹${b.price.toLocaleString('en-IN')}`;
 
       const requestedTimeLine = (b.requestedDate || b.requestedTimeSlot)
@@ -783,9 +787,9 @@ export default function AdminPage() {
                       {b.status}
                     </span>
                     {b.paymentMethod === 'Pay After Meeting' ? (
-                      <span className="text-xs font-mono bg-amber-500/15 text-gold border border-gold/30 px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                      <span className="text-xs font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full flex items-center gap-1">
                         <Banknote className="w-3.5 h-3.5" />
-                        Pay After Meeting
+                        {(b.advancePaid ?? 0) === 0 ? 'Free Booking (Pay After Meeting)' : 'Pay After Meeting'}
                       </span>
                     ) : (
                       <span className="text-xs font-mono bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2.5 py-0.5 rounded-full flex items-center gap-1">
@@ -950,24 +954,41 @@ export default function AdminPage() {
                 <div className="space-y-1 text-left font-mono">
                   <span className="text-[10px] text-zinc-500 uppercase tracking-widest font-semibold block">UTR / Payment Reference</span>
                   <span className="text-white font-bold text-sm tracking-wide">
-                    {b.utrNumber ? b.utrNumber : <span className="text-red-400 italic font-medium">None uploaded</span>}
+                    {b.utrNumber ? (
+                      b.utrNumber
+                    ) : b.paymentMethod === 'Pay After Meeting' && (b.advancePaid ?? 0) === 0 ? (
+                      <span className="text-emerald-400 font-semibold">Not Required (Free Booking)</span>
+                    ) : (
+                      <span className="text-red-400 italic font-medium">None uploaded</span>
+                    )}
                   </span>
                 </div>
 
                 <div className="space-y-1 text-left md:text-right font-mono">
                   <span className="text-[10px] text-zinc-500 uppercase tracking-widest font-semibold block">Payment Settlement</span>
                   {b.paymentMethod === 'Pay After Meeting' ? (
-                    <div className="text-xs space-y-0.5">
-                      <div className="text-gold font-bold">
-                        Advance Paid: ₹{b.advancePaid || 500} (Travel Charge)
+                    (b.advancePaid ?? 0) === 0 ? (
+                      <div className="text-xs space-y-0.5">
+                        <div className="text-emerald-400 font-bold">
+                          Free Booking: ₹0 Advance Paid
+                        </div>
+                        <div className="text-white font-semibold">
+                          Collect After Meeting: ₹{(b.remainingAmount !== undefined ? b.remainingAmount : b.price).toLocaleString('en-IN')}
+                        </div>
+                        <div className="text-[10px] text-zinc-400">
+                          *Pay 100% directly in Cash or UPI after session
+                        </div>
                       </div>
-                      <div className="text-white font-semibold">
-                        Collect After Meeting: ₹{(b.remainingAmount !== undefined ? b.remainingAmount : Math.max(0, b.price - 500)).toLocaleString('en-IN')}
+                    ) : (
+                      <div className="text-xs space-y-0.5">
+                        <div className="text-gold font-bold">
+                          Advance Paid: ₹{b.advancePaid}
+                        </div>
+                        <div className="text-white font-semibold">
+                          Collect After Meeting: ₹{(b.remainingAmount !== undefined ? b.remainingAmount : Math.max(0, b.price - (b.advancePaid || 0))).toLocaleString('en-IN')}
+                        </div>
                       </div>
-                      <div className="text-[10px] text-zinc-400">
-                        *₹500 travel charge physically discounted from final bill
-                      </div>
-                    </div>
+                    )
                   ) : (
                     <div className="text-xs text-emerald-400 font-bold">
                       Full Online Paid: ₹{b.price.toLocaleString('en-IN')} (₹0 balance due)
@@ -1021,8 +1042,12 @@ export default function AdminPage() {
                       </div>
                       <button
                         onClick={() => {
+                          const advance = b.advancePaid ?? 0;
+                          const remaining = b.remainingAmount ?? Math.max(0, b.price - advance);
                           const paymentBreakdown = b.paymentMethod === 'Pay After Meeting'
-                            ? `💰 *Total Service Price:* ₹${b.price.toLocaleString('en-IN')}\n💳 *Advance Traveling Charge Paid:* ₹${(b.advancePaid || 500).toLocaleString('en-IN')}\n💵 *Balance to Pay After Meeting:* ₹${(b.remainingAmount !== undefined ? b.remainingAmount : Math.max(0, b.price - 500)).toLocaleString('en-IN')} (₹500 travel charge physically discounted from final bill)`
+                            ? (advance === 0
+                                ? `💰 *Total Service Price:* ₹${b.price.toLocaleString('en-IN')}\n💳 *Booking Mode:* Free Booking (₹0 Paid Upfront)\n💵 *Amount to Pay After Meeting:* ₹${remaining.toLocaleString('en-IN')} (Cash / UPI after session)`
+                                : `💰 *Total Service Price:* ₹${b.price.toLocaleString('en-IN')}\n💳 *Advance Paid:* ₹${advance.toLocaleString('en-IN')}\n💵 *Balance to Pay After Meeting:* ₹${remaining.toLocaleString('en-IN')}`)
                             : `💰 *Amount Paid (Full Online):* ₹${b.price.toLocaleString('en-IN')}`;
 
                           const requestedTimeLine = (b.requestedDate || b.requestedTimeSlot)

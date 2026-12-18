@@ -72,9 +72,9 @@ export default function LegalModal({ type, onClose }: LegalModalProps) {
                 Male Massager At Your Place provides certified, non-sexual, professional therapeutic massage and wellness bodywork exclusively. We maintain strict professional ethics.
               </p>
 
-              <h4 className="font-semibold text-white text-base">2. Booking & Advance Payment</h4>
+              <h4 className="font-semibold text-white text-base">2. Free Booking & Payment</h4>
               <p>
-                Appointments require confirmation. Any advance travel commitment fee (e.g. ₹299) secures your reserved slot and traveling schedule. Full online discounts apply as stated at checkout.
+                We offer Free Booking (₹0 advance) with Pay After Meeting—you pay the session fee directly in Cash or UPI after your massage is completed. Full Online Payment is also available at checkout. All service discounts apply as stated.
               </p>
 
               <h4 className="font-semibold text-white text-base">3. Cancellation & Refund Policy</h4>
