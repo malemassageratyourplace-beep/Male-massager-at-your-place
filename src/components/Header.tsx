@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Menu, X, Home, Search, HelpCircle, Lock, Sparkles, CheckCircle2 } from 'lucide-react';
+import { Menu, X, Home, Search, HelpCircle, Lock, Sparkles, CheckCircle2, BookOpen, Info, CreditCard } from 'lucide-react';
 import logoImg from '../assets/images/male_therapist_logo_1783021969670.jpg';
+import VisitingCardModal from './VisitingCardModal';
 
 interface HeaderProps {
   currentTab: string;
@@ -9,6 +10,7 @@ interface HeaderProps {
 
 export default function Header({ currentTab, setCurrentTab }: HeaderProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [showVisitingCard, setShowVisitingCard] = useState(false);
   const [showAdmin, setShowAdmin] = useState(() => {
     return localStorage.getItem('mth_show_admin') === 'true';
   });
@@ -73,18 +75,33 @@ export default function Header({ currentTab, setCurrentTab }: HeaderProps) {
   // Standard public menu items (never showing Admin in the 3-line mobile menu)
   const menuItems = [
     { id: 'home', label: 'Home', icon: Home },
+    { id: 'guides', label: 'Wellness Guides', icon: BookOpen },
+    { id: 'about', label: 'About Us', icon: Info },
     { id: 'tracker', label: 'Tracker', icon: Search },
-    { id: 'refund', label: 'Refund Request', icon: HelpCircle },
+    { id: 'refund', label: 'Refund Policy', icon: HelpCircle },
   ];
 
   // Mobile 3-line drawer strictly contains public user options only
   const mobileMenuItems = [
     { id: 'home', label: 'Home', icon: Home },
+    { id: 'guides', label: 'Wellness Guides', icon: BookOpen },
+    { id: 'about', label: 'About Us', icon: Info },
     { id: 'tracker', label: 'Tracker', icon: Search },
-    { id: 'refund', label: 'Refund Request', icon: HelpCircle },
+    { id: 'refund', label: 'Refund Policy', icon: HelpCircle },
   ];
 
   const handleNavClick = (tabId: string) => {
+    if (tabId === 'guides') {
+      setCurrentTab('home');
+      setIsOpen(false);
+      setTimeout(() => {
+        const guides = document.getElementById('wellness-guides');
+        if (guides) {
+          guides.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 100);
+      return;
+    }
     setCurrentTab(tabId);
     setIsOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -149,10 +166,28 @@ export default function Header({ currentTab, setCurrentTab }: HeaderProps) {
               </button>
             );
           })}
+
+          {/* Visiting Card CTA Button */}
+          <button
+            onClick={() => setShowVisitingCard(true)}
+            className="flex items-center gap-1.5 py-1.5 px-3 text-xs font-bold uppercase tracking-wider rounded-xl bg-gold/15 text-gold hover:bg-gold hover:text-black border border-gold/40 transition-all duration-200 cursor-pointer shadow-sm shadow-gold/10"
+            title="View Visiting Card"
+          >
+            <CreditCard className="h-3.5 w-3.5" />
+            Visiting Card
+          </button>
         </nav>
 
         {/* Mobile menu button */}
-        <div className="flex md:hidden">
+        <div className="flex md:hidden items-center gap-2">
+          <button
+            onClick={() => setShowVisitingCard(true)}
+            className="flex items-center gap-1 py-1 px-2.5 text-[11px] font-bold uppercase tracking-wider rounded-lg bg-gold/15 text-gold border border-gold/40"
+            title="Visiting Card"
+          >
+            <CreditCard className="h-3 w-3" />
+            Card
+          </button>
           <button
             onClick={() => setIsOpen(!isOpen)}
             className="inline-flex items-center justify-center rounded-md p-2 text-zinc-400 hover:text-gold focus:outline-none"
@@ -186,8 +221,25 @@ export default function Header({ currentTab, setCurrentTab }: HeaderProps) {
               </button>
             );
           })}
+
+          <button
+            onClick={() => {
+              setIsOpen(false);
+              setShowVisitingCard(true);
+            }}
+            className="flex items-center gap-3 w-full px-4 py-3 text-sm font-bold uppercase tracking-wider rounded-xl bg-gold/20 text-gold border border-gold/40 transition-colors cursor-pointer"
+          >
+            <CreditCard className="h-4 w-4 text-gold" />
+            Official Visiting Card
+          </button>
         </div>
       )}
+
+      {/* Visiting Card Modal */}
+      <VisitingCardModal
+        isOpen={showVisitingCard}
+        onClose={() => setShowVisitingCard(false)}
+      />
     </header>
   );
 }

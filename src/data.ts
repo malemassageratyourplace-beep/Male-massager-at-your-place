@@ -1,5 +1,6 @@
 import { Service, Review, FAQItem } from './types';
 
+import footMassageImg from './assets/images/foot_massage_service_1797564890037.jpg';
 import headMassageImg from './assets/images/head_massage_service_1787650156345.jpg';
 import thaiMassageImg from './assets/images/thai_stretching_massage_1783022063967.jpg';
 import neckShoulderImg from './assets/images/neck_shoulder_massage_1783022050697.jpg';
@@ -9,13 +10,23 @@ import vipOvernightImg from './assets/images/vip_overnight_massage_1783022075561
 
 export const SERVICES: Service[] = [
   {
+    id: "foot-massage",
+    name: "Foot Massage",
+    description: "Soothing reflexology and acupressure foot massage using warm aromatic herbal oils to relieve tired feet, improve circulation, and melt away stress.",
+    price: 2000,
+    originalPrice: 3000,
+    discountAmount: 1000,
+    duration: "1 Hour",
+    image: footMassageImg
+  },
+  {
     id: "head-massage",
     name: "Head Massage",
     description: "Therapeutic scalp, temple, and head acupressure using warm herbal oils to relieve stress, headaches, and mental fatigue.",
     price: 2499,
     originalPrice: 3499,
     discountAmount: 1000,
-    duration: "1 hours",
+    duration: "1 Hour",
     image: headMassageImg
   },
   {
@@ -25,7 +36,7 @@ export const SERVICES: Service[] = [
     price: 3499,
     originalPrice: 4499,
     discountAmount: 1000,
-    duration: "1 hours",
+    duration: "1 Hour",
     image: thaiMassageImg
   },
   {
@@ -35,7 +46,7 @@ export const SERVICES: Service[] = [
     price: 3499,
     originalPrice: 4499,
     discountAmount: 1000,
-    duration: "1 hours",
+    duration: "1 Hour",
     image: neckShoulderImg
   },
   {
@@ -45,7 +56,7 @@ export const SERVICES: Service[] = [
     price: 3499,
     originalPrice: 4499,
     discountAmount: 1000,
-    duration: "1 hours",
+    duration: "1 Hour",
     image: deepTissueImg
   },
   {
@@ -55,7 +66,7 @@ export const SERVICES: Service[] = [
     price: 5499,
     originalPrice: 6499,
     discountAmount: 1000,
-    duration: "1 hours",
+    duration: "1 Hour",
     image: luxuryBodyImg,
     includesExtraService: true
   },

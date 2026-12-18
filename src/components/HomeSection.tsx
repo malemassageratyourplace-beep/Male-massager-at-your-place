@@ -5,6 +5,7 @@ import { Star, Clock, ChevronDown, ChevronUp, User, ExternalLink, Gift, Sparkles
 import { motion, AnimatePresence } from 'motion/react';
 import GoogleReviewAd from './GoogleReviewAd';
 import GoaServiceSection from './GoaServiceSection';
+import WellnessArticles from './WellnessArticles';
 import heroHomeImg from '../assets/images/hero_home_massage_1783022009442.jpg';
 
 interface HomeSectionProps {
@@ -539,6 +540,9 @@ export default function HomeSection({ onBookService }: HomeSectionProps) {
           })}
         </div>
       </motion.section>
+
+      {/* 5. Wellness & Therapy Publisher Editorial Library */}
+      <WellnessArticles />
 
     </div>
   );

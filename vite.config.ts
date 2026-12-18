@@ -4,8 +4,9 @@ import path from 'path';
 import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
+  const isVercel = process.env.VERCEL === '1' || process.env.VERCEL === 'true' || !!process.env.NOW_BUILDER;
   return {
-    base: process.env.VITE_BASE || './',
+    base: process.env.VITE_BASE || (isVercel ? '/' : './'),
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {

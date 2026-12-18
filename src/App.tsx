@@ -7,6 +7,7 @@ import PaymentPage from './components/PaymentPage';
 import TrackerPage from './components/TrackerPage';
 import RefundPage from './components/RefundPage';
 import AdminPage from './components/AdminPage';
+import AboutPage from './components/AboutPage';
 import BottomBackBar from './components/BottomBackBar';
 import { Service, Booking } from './types';
 
@@ -187,6 +188,9 @@ export default function App() {
 
       case 'refund':
         return <RefundPage onBackToHome={() => navigateToTab('home')} />;
+
+      case 'about':
+        return <AboutPage onBackToHome={() => navigateToTab('home')} onNavigateTab={navigateToTab} />;
 
       case 'admin':
         if (localStorage.getItem('mth_show_admin') === 'true') {

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://male-massager-at-your-place.vercel.app/sitemap.xml

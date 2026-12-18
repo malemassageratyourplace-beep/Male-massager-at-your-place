@@ -148,15 +148,21 @@ Then in GitHub **Settings** > **Pages**:
 2. Select **Branch**: `gh-pages` and folder `/ (root)`.
 3. Click **Save**.
 
-### Option C: Vercel (1-Click Instant Deploy)
+### Option C: Vercel (Recommended & Ready)
+
+The repository includes a preconfigured `vercel.json` and automatic base-path detection:
 
 1. Sign in to [Vercel](https://vercel.com/).
-2. Click **Add New** > **Project**.
-3. Import your GitHub repository.
-4. Leave framework preset as **Vite** (Build command: `npm run build`, Output directory: `dist`).
-5. Click **Deploy**.
+2. Click **Add New...** > **Project**.
+3. Import your GitHub repository (`male-massager-at-your-place`).
+4. Vercel will automatically detect:
+   - **Framework Preset**: `Vite`
+   - **Build Command**: `npm run build`
+   - **Output Directory**: `dist`
+5. No additional environment variables are required. Click **Deploy**.
+6. Your application will be live in ~30 seconds with automatic SSL and global CDN!
 
-### Option C: Netlify
+### Option D: Netlify
 
 1. Sign in to [Netlify](https://www.netlify.com/).
 2. Click **Add new site** > **Import an existing project**.

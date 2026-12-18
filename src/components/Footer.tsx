@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
-import { MessageCircle, X, Shield, FileText } from 'lucide-react';
+import { MessageCircle } from 'lucide-react';
+import LegalModal from './LegalModal';
+import VisitingCardModal from './VisitingCardModal';
+import { CreditCard } from 'lucide-react';
 
 interface FooterProps {
   setCurrentTab: (tab: string) => void;
@@ -7,21 +10,23 @@ interface FooterProps {
 
 export default function Footer({ setCurrentTab }: FooterProps) {
   const currentYear = new Date().getFullYear();
-  const [clickCount, setClickCount] = useState(0);
+  const [footerClicks, setFooterClicks] = React.useState(0);
   const [legalModal, setLegalModal] = useState<'privacy' | 'terms' | null>(null);
+  const [showVisitingCard, setShowVisitingCard] = useState(false);
 
   const [showPasswordDialog, setShowPasswordDialog] = useState(false);
   const [adminPasswordInput, setAdminPasswordInput] = useState('');
   const [passwordError, setPasswordError] = useState(false);
 
   const handleFooterClick = () => {
-    const next = clickCount + 1;
-    if (next >= 5) {
-      setShowPasswordDialog(true);
-      setClickCount(0);
-    } else {
-      setClickCount(next);
-    }
+    setFooterClicks((prev) => {
+      const next = prev + 1;
+      if (next >= 5) {
+        setShowPasswordDialog(true);
+        return 0;
+      }
+      return next;
+    });
   };
 
   const handleAdminPasswordSubmit = (e: React.FormEvent) => {
@@ -49,7 +54,6 @@ export default function Footer({ setCurrentTab }: FooterProps) {
           </p>
           <div className="flex flex-wrap justify-center items-center gap-x-6 gap-y-2 mt-4 text-sm text-zinc-400 font-medium">
             <button
-              type="button"
               onClick={() => {
                 setCurrentTab('home');
                 setTimeout(() => {
@@ -64,7 +68,6 @@ export default function Footer({ setCurrentTab }: FooterProps) {
               Wellness Guides
             </button>
             <button
-              type="button"
               onClick={() => {
                 setCurrentTab('home');
                 setTimeout(() => {
@@ -79,25 +82,36 @@ export default function Footer({ setCurrentTab }: FooterProps) {
               FAQ
             </button>
             <button
-              type="button"
+              onClick={() => setCurrentTab('about')}
+              className="hover:text-gold transition-colors"
+            >
+              About Us
+            </button>
+            <button
               onClick={() => setLegalModal('privacy')}
               className="hover:text-gold transition-colors"
             >
               Privacy Policy
             </button>
             <button
-              type="button"
               onClick={() => setLegalModal('terms')}
               className="hover:text-gold transition-colors"
             >
               Terms & Conditions
             </button>
             <button
-              type="button"
               onClick={() => setCurrentTab('refund')}
               className="hover:text-gold transition-colors"
             >
               Refund Policy
+            </button>
+            <button
+              onClick={() => setShowVisitingCard(true)}
+              className="inline-flex items-center gap-1 text-gold font-bold hover:text-amber-300 transition-colors bg-gold/10 px-2.5 py-0.5 rounded-lg border border-gold/30"
+              title="View & Download Visiting Card"
+            >
+              <CreditCard className="w-3.5 h-3.5" />
+              Visiting Card
             </button>
             <a
               href="mailto:malemassageratyourplace@gmail.com"
@@ -109,72 +123,15 @@ export default function Footer({ setCurrentTab }: FooterProps) {
         </div>
       </footer>
 
-      {/* Embedded Privacy Policy & Terms Modal */}
+      {/* Visiting Card Modal */}
+      <VisitingCardModal
+        isOpen={showVisitingCard}
+        onClose={() => setShowVisitingCard(false)}
+      />
+
+      {/* Privacy Policy & Terms Modal */}
       {legalModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="bg-[#181a20] border border-gold/30 rounded-2xl p-6 max-w-lg w-full max-h-[80vh] flex flex-col shadow-2xl">
-            <div className="flex items-center justify-between border-b border-zinc-800 pb-3 mb-4">
-              <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                {legalModal === 'privacy' ? (
-                  <>
-                    <Shield className="w-5 h-5 text-gold" />
-                    Privacy Policy
-                  </>
-                ) : (
-                  <>
-                    <FileText className="w-5 h-5 text-gold" />
-                    Terms & Conditions
-                  </>
-                )}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setLegalModal(null)}
-                className="text-zinc-400 hover:text-white p-1 rounded-lg"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="overflow-y-auto pr-2 text-sm text-zinc-300 space-y-4">
-              {legalModal === 'privacy' ? (
-                <>
-                  <p>
-                    <strong>1. Confidentiality & Discretion:</strong> Client privacy and discretion are strictly protected. We never share or sell client identity, contact details, or location information to any third parties.
-                  </p>
-                  <p>
-                    <strong>2. Data Usage:</strong> Information collected during booking (name, address, preferred service) is solely used to facilitate the requested session and provide secure service delivery.
-                  </p>
-                  <p>
-                    <strong>3. Safe Communications:</strong> All chats and communications via WhatsApp or official channels are confidential and handled with complete professional discretion.
-                  </p>
-                </>
-              ) : (
-                <>
-                  <p>
-                    <strong>1. Exclusivity:</strong> Services are offered exclusively for female clients, housewives, and single ladies seeking safe, certified doorstep wellness sessions.
-                  </p>
-                  <p>
-                    <strong>2. Code of Conduct:</strong> Professional decorum, hygiene, and mutual respect are strictly maintained at all times during every home service appointment.
-                  </p>
-                  <p>
-                    <strong>3. Payments & Cancellations:</strong> Booking fees and session charges follow the official transparent pricing outlined in the app. Cancellations adhere to our standard refund policy.
-                  </p>
-                </>
-              )}
-            </div>
-
-            <div className="mt-5 pt-3 border-t border-zinc-800 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setLegalModal(null)}
-                className="px-4 py-2 text-xs font-bold text-black bg-gradient-to-r from-amber-400 to-yellow-500 rounded-lg hover:from-amber-300 hover:to-yellow-400 transition-all"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
+        <LegalModal type={legalModal} onClose={() => setLegalModal(null)} />
       )}
 
       {/* Secret Admin Password Modal */}
@@ -228,7 +185,7 @@ export default function Footer({ setCurrentTab }: FooterProps) {
         </div>
       )}
 
-      {/* Floating WhatsApp Button */}
+      {/* Floating WhatsApp Button with Professional Pre-filled Message */}
       <a
         href="https://wa.me/919101478093?text=Hi..%20I%20need%20a%20relaxing%20and%20refreshing%20massage%20service%20in%20my%20place%2C%20can%20I%20get%20now%3F"
         target="_blank"

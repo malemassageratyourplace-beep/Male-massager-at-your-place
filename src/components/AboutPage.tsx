@@ -9,6 +9,7 @@ interface AboutPageProps {
 export default function AboutPage({ onBackToHome, onNavigateTab }: AboutPageProps) {
   return (
     <div className="max-w-4xl mx-auto space-y-12 animate-in fade-in duration-300">
+      {/* Header */}
       <div className="text-center space-y-4">
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold/10 border border-gold/30 text-gold text-xs font-mono font-bold">
           <Award className="w-4 h-4 text-gold" />
@@ -22,6 +23,7 @@ export default function AboutPage({ onBackToHome, onNavigateTab }: AboutPageProp
         </p>
       </div>
 
+      {/* Mission Statement */}
       <div className="bg-card border border-border/60 rounded-3xl p-6 md:p-10 space-y-6 shadow-xl">
         <h2 className="text-2xl font-bold text-white flex items-center gap-2">
           <HeartHandshake className="w-6 h-6 text-gold" />
@@ -53,6 +55,7 @@ export default function AboutPage({ onBackToHome, onNavigateTab }: AboutPageProp
         </div>
       </div>
 
+      {/* Editorial & Publisher Responsibility */}
       <div className="bg-card border border-border/60 rounded-3xl p-6 md:p-10 space-y-6">
         <h2 className="text-2xl font-bold text-white flex items-center gap-2">
           <FileText className="w-6 h-6 text-gold" />
@@ -63,6 +66,7 @@ export default function AboutPage({ onBackToHome, onNavigateTab }: AboutPageProp
         </p>
       </div>
 
+      {/* Official Contact Details for Verification */}
       <div className="bg-card border border-gold/30 rounded-3xl p-6 md:p-10 space-y-6">
         <h2 className="text-2xl font-bold text-white">Official Contact Information</h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm text-zinc-300">
